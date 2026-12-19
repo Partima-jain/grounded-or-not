@@ -1,0 +1,358 @@
+{
+  "How many days do I have to request a refund?": {
+    "question": "How many days do I have to request a refund?",
+    "refused": false,
+    "refusal_reason": null,
+    "answer": "Customers may request a refund within 14 days of purchase [1].",
+    "answer_mode": "extractive",
+    "passages": [
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 3.64,
+        "overlap": 0.75
+      },
+      {
+        "id": "refund-timing",
+        "title": "Refund timing",
+        "text": "Refund timing\nApproved refunds are issued to the original payment method within 5-7 business days.\nIf the customer paid by card, the refund goes back to that card.\nBank processing after that can take another 2-3 business days.",
+        "score": 1.431,
+        "overlap": 0.5
+      },
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 1.327,
+        "overlap": 0.5
+      }
+    ],
+    "citations": [
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 3.64,
+        "overlap": 0.75
+      }
+    ],
+    "groundedness": {
+      "summary": {
+        "supported": 1,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0,
+        "total": 1
+      },
+      "claims": [
+        {
+          "claim": "Customers may request a refund within 14 days of purchase [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "Customers may request a refund within 14 days of purchase.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        }
+      ],
+      "omissions": []
+    },
+    "latency_ms": 1
+  },
+  "Can I get a refund after I download a digital product?": {
+    "question": "Can I get a refund after I download a digital product?",
+    "refused": false,
+    "refusal_reason": null,
+    "answer": "Digital products are non-refundable once downloaded [1]. A digital product that was purchased but never downloaded can be refunded within 14 days [1].",
+    "answer_mode": "extractive",
+    "passages": [
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 10.187,
+        "overlap": 1.0
+      },
+      {
+        "id": "exchanges",
+        "title": "Exchanges",
+        "text": "Exchanges\nUnopened items can be exchanged within 14 days for the same product in a different size or color.\nExchanges ship after Northline receives the original item.",
+        "score": 1.553,
+        "overlap": 0.25
+      },
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 0.63,
+        "overlap": 0.25
+      }
+    ],
+    "citations": [
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 10.187,
+        "overlap": 1.0
+      }
+    ],
+    "groundedness": {
+      "summary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0,
+        "total": 2
+      },
+      "claims": [
+        {
+          "claim": "Digital products are non-refundable once downloaded [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "Digital products are non-refundable once downloaded.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        },
+        {
+          "claim": "A digital product that was purchased but never downloaded can be refunded within 14 days [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "A digital product that was purchased but never downloaded can be refunded within 14 days.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        }
+      ],
+      "omissions": []
+    },
+    "latency_ms": 1
+  },
+  "When is customer support open?": {
+    "question": "When is customer support open?",
+    "refused": false,
+    "refusal_reason": null,
+    "answer": "Support is available Monday through Friday, 9am to 5pm Eastern [1]. Support is closed on weekends and US federal holidays [1].",
+    "answer_mode": "extractive",
+    "passages": [
+      {
+        "id": "support-hours",
+        "title": "Support hours",
+        "text": "Support hours\nSupport is available Monday through Friday, 9am to 5pm Eastern.\nSupport is closed on weekends and US federal holidays.",
+        "score": 5.336,
+        "overlap": 0.667
+      },
+      {
+        "id": "opened-items",
+        "title": "Opened items",
+        "text": "Opened items\nOpened physical items can be returned only if they are defective.\nOpened items that work as described cannot be returned for a refund.",
+        "score": 3.768,
+        "overlap": 0.333
+      },
+      {
+        "id": "cancellations",
+        "title": "Cancellations",
+        "text": "Cancellations\nOrders can be cancelled within 1 hour of purchase if they have not shipped.\nAfter an order ships, the customer must use the refund or return process.",
+        "score": 2.775,
+        "overlap": 0.667
+      }
+    ],
+    "citations": [
+      {
+        "id": "support-hours",
+        "title": "Support hours",
+        "text": "Support hours\nSupport is available Monday through Friday, 9am to 5pm Eastern.\nSupport is closed on weekends and US federal holidays.",
+        "score": 5.336,
+        "overlap": 0.667
+      }
+    ],
+    "groundedness": {
+      "summary": {
+        "supported": 2,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0,
+        "total": 2
+      },
+      "claims": [
+        {
+          "claim": "Support is available Monday through Friday, 9am to 5pm Eastern [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "Support is available Monday through Friday, 9am to 5pm Eastern.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        },
+        {
+          "claim": "Support is closed on weekends and US federal holidays [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "Support is closed on weekends and US federal holidays.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        }
+      ],
+      "omissions": []
+    },
+    "latency_ms": 1
+  },
+  "Does the warranty cover a cracked screen from a drop?": {
+    "question": "Does the warranty cover a cracked screen from a drop?",
+    "refused": false,
+    "refusal_reason": null,
+    "answer": "The warranty does not cover accidental damage, including drops and liquid spills [1].",
+    "answer_mode": "extractive",
+    "passages": [
+      {
+        "id": "warranty",
+        "title": "Warranty",
+        "text": "Warranty\nHardware has a 1-year limited warranty covering manufacturing defects.\nThe warranty does not cover accidental damage, including drops and liquid spills.",
+        "score": 8.814,
+        "overlap": 0.6
+      },
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 0.0,
+        "overlap": 0.0
+      },
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 0.0,
+        "overlap": 0.0
+      }
+    ],
+    "citations": [
+      {
+        "id": "warranty",
+        "title": "Warranty",
+        "text": "Warranty\nHardware has a 1-year limited warranty covering manufacturing defects.\nThe warranty does not cover accidental damage, including drops and liquid spills.",
+        "score": 8.814,
+        "overlap": 0.6
+      }
+    ],
+    "groundedness": {
+      "summary": {
+        "supported": 1,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0,
+        "total": 1
+      },
+      "claims": [
+        {
+          "claim": "The warranty does not cover accidental damage, including drops and liquid spills [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "The warranty does not cover accidental damage, including drops and liquid spills.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        }
+      ],
+      "omissions": []
+    },
+    "latency_ms": 1
+  },
+  "How do I reset my password?": {
+    "question": "How do I reset my password?",
+    "refused": false,
+    "refusal_reason": null,
+    "answer": "Password resets are sent to the email on the account [1].",
+    "answer_mode": "extractive",
+    "passages": [
+      {
+        "id": "account-security",
+        "title": "Account security",
+        "text": "Account security\nPassword resets are sent to the email on the account.\nNorthline never asks for a password by phone or chat.",
+        "score": 5.769,
+        "overlap": 1.0
+      },
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 0.0,
+        "overlap": 0.0
+      },
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 0.0,
+        "overlap": 0.0
+      }
+    ],
+    "citations": [
+      {
+        "id": "account-security",
+        "title": "Account security",
+        "text": "Account security\nPassword resets are sent to the email on the account.\nNorthline never asks for a password by phone or chat.",
+        "score": 5.769,
+        "overlap": 1.0
+      }
+    ],
+    "groundedness": {
+      "summary": {
+        "supported": 1,
+        "partial": 0,
+        "unsupported": 0,
+        "contradicted": 0,
+        "total": 1
+      },
+      "claims": [
+        {
+          "claim": "Password resets are sent to the email on the account [1].",
+          "verdict": "supported",
+          "reason": "most of the claim's terms appear in the reference",
+          "evidence": "Password resets are sent to the email on the account.",
+          "coverage": 1.0,
+          "missing_terms": [],
+          "missing_numbers": []
+        }
+      ],
+      "omissions": []
+    },
+    "latency_ms": 1
+  },
+  "Do you offer a student discount?": {
+    "question": "Do you offer a student discount?",
+    "refused": true,
+    "refusal_reason": "Retrieval was too weak to answer from the help document.",
+    "answer": "I cannot answer that from the Northline help document. The retrieved passages do not cover this question.",
+    "answer_mode": "refuse",
+    "passages": [
+      {
+        "id": "refund-window",
+        "title": "Refund window",
+        "text": "Refund window\nCustomers may request a refund within 14 days of purchase.\nThe order must include the original receipt or order number.",
+        "score": 0.0,
+        "overlap": 0.0
+      },
+      {
+        "id": "digital-products",
+        "title": "Digital products",
+        "text": "Digital products\nDigital products are non-refundable once downloaded.\nA digital product that was purchased but never downloaded can be refunded within 14 days.",
+        "score": 0.0,
+        "overlap": 0.0
+      },
+      {
+        "id": "shipping",
+        "title": "Shipping",
+        "text": "Shipping\nShipping fees are not refunded.\nStandard shipping takes 3-5 business days.\nExpress shipping takes 1-2 business days and costs $12.",
+        "score": 0.0,
+        "overlap": 0.0
+      }
+    ],
+    "citations": [],
+    "groundedness": null,
+    "latency_ms": 0
+  }
+}

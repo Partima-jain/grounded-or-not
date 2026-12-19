@@ -319,5 +319,5 @@
     };
   }
 
-  root.Grounded = { check, splitClaims };
+  root.Grounded = { check, splitClaims, contentTokens };
 })(window);

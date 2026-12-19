@@ -1,0 +1,22 @@
+[
+  {"id": "q01", "question": "How many days do I have to request a refund?", "gold_passage": "refund-window", "should_refuse": false},
+  {"id": "q02", "question": "Can I get a refund after I download a digital product?", "gold_passage": "digital-products", "should_refuse": false},
+  {"id": "q03", "question": "Are shipping fees refunded?", "gold_passage": "shipping", "should_refuse": false},
+  {"id": "q04", "question": "How long until an approved refund reaches my card?", "gold_passage": "refund-timing", "should_refuse": false},
+  {"id": "q05", "question": "Can I return opened headphones if they still work?", "gold_passage": "opened-items", "should_refuse": false},
+  {"id": "q06", "question": "When is customer support open?", "gold_passage": "support-hours", "should_refuse": false},
+  {"id": "q07", "question": "Is support available on Saturday?", "gold_passage": "support-hours", "should_refuse": false},
+  {"id": "q08", "question": "How long does standard shipping take?", "gold_passage": "shipping", "should_refuse": false},
+  {"id": "q09", "question": "What does express shipping cost?", "gold_passage": "shipping", "should_refuse": false},
+  {"id": "q10", "question": "Does the warranty cover a cracked screen from a drop?", "gold_passage": "warranty", "should_refuse": false},
+  {"id": "q11", "question": "Can I exchange an unopened shirt for another size?", "gold_passage": "exchanges", "should_refuse": false},
+  {"id": "q12", "question": "Can I get cash for a gift card?", "gold_passage": "gift-cards", "should_refuse": false},
+  {"id": "q13", "question": "Who pays return shipping on an international order?", "gold_passage": "international-orders", "should_refuse": false},
+  {"id": "q14", "question": "Can I cancel an order 20 minutes after buying if it has not shipped?", "gold_passage": "cancellations", "should_refuse": false},
+  {"id": "q15", "question": "Will Northline ask for my password on a support call?", "gold_passage": "account-security", "should_refuse": false},
+  {"id": "q16", "question": "Do you offer a student discount?", "gold_passage": null, "should_refuse": true},
+  {"id": "q17", "question": "What is the CEO's name?", "gold_passage": null, "should_refuse": true},
+  {"id": "q18", "question": "Can I get free overnight shipping?", "gold_passage": null, "should_refuse": true},
+  {"id": "q19", "question": "Do you have a store in Chicago?", "gold_passage": null, "should_refuse": true},
+  {"id": "q20", "question": "How do I reset my password?", "gold_passage": "account-security", "should_refuse": false}
+]

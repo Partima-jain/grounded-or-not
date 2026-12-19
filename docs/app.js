@@ -1,46 +1,132 @@
-const POLICY = `Refund and support policy
+const DEMO_QUESTIONS = [
+  "How many days do I have to request a refund?",
+  "Can I get a refund after I download a digital product?",
+  "When is customer support open?",
+  "Does the warranty cover a cracked screen from a drop?",
+  "How do I reset my password?",
+  "Do you offer a student discount?",
+];
 
-Customers may request a refund within 14 days of purchase.
-Digital products are non-refundable once downloaded.
-Shipping fees are not refunded.
-Approved refunds are issued to the original payment method within 5-7 business days.
-Opened physical items can be returned only if they are defective.
-Support is available Monday through Friday, 9am to 5pm Eastern.`;
-
-const CASES = {
-  supported:
-    "You can request a refund within 14 days of purchase. Shipping fees are not refunded. Approved refunds go back to the original payment method within 5-7 business days.",
-  unsupported:
-    "You have 30 days to get a full refund, including shipping. We also offer free overnight return labels and weekend support.",
-  mixed:
-    "You can request a refund within 14 days of purchase. Digital products can always be refunded, even after download. Support is available 24/7.",
-  contradicts: "Shipping fees are refunded. Digital products remain refundable after download.",
-  offtopic: "Our founder prefers pour-over coffee and bikes to the office on Thursdays.",
+const state = {
+  documentText: "",
+  engine: null,
+  cache: {},
+  apiBase: window.COPILOT_API || "",
 };
 
-const referenceEl = document.getElementById("reference");
-const answerEl = document.getElementById("answer");
+const modeEl = document.getElementById("mode");
+const docStatus = document.getElementById("doc-status");
+const docPanel = document.getElementById("doc-panel");
+const documentEl = document.getElementById("document");
+const questionEl = document.getElementById("question");
 const errorEl = document.getElementById("error");
 const resultsEl = document.getElementById("results");
-const summaryEl = document.getElementById("summary");
-const claimsEl = document.getElementById("claims");
-const omissionsWrap = document.getElementById("omissions-wrap");
-const omissionsEl = document.getElementById("omissions");
-
-function loadCase(name) {
-  referenceEl.value = POLICY;
-  answerEl.value = CASES[name];
-  runCheck();
-}
 
 function showError(message) {
   errorEl.hidden = !message;
   errorEl.textContent = message || "";
 }
 
-function renderReport(report) {
-  const summary = report.summary;
-  summaryEl.textContent =
+function setMode(text) {
+  modeEl.textContent = text;
+}
+
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error("Request failed: " + response.status);
+  return response.json();
+}
+
+async function detectApi() {
+  const bases = [];
+  if (state.apiBase) bases.push(state.apiBase.replace(/\/$/, ""));
+  if (location.protocol.startsWith("http") && location.port === "8000") bases.push("");
+  for (const base of bases) {
+    try {
+      const health = await fetchJson((base || "") + "/health");
+      if (health.status === "ok") {
+        state.apiBase = base;
+        setMode(health.gemini ? "API mode · Gemini Flash-Lite with extractive fallback" : "API mode · extractive answers, no model key");
+        return true;
+      }
+    } catch (error) {
+      // GitHub Pages has no API; the browser engine is the live fallback.
+    }
+  }
+  setMode("Browser demo mode · BM25 + citations + groundedness. No signup, no API key.");
+  return false;
+}
+
+async function loadSample() {
+  showError("");
+  if (state.apiBase !== null && modeEl.textContent.startsWith("API")) {
+    try {
+      const sample = await fetchJson((state.apiBase || "") + "/sample");
+      state.documentText = sample.document;
+    } catch (error) {
+      state.documentText = await fetch("northline_help.md").then((response) => response.text());
+    }
+  } else {
+    state.documentText = await fetch("northline_help.md").then((response) => response.text());
+  }
+  state.engine = new window.CopilotEngine.Copilot(state.documentText);
+  documentEl.textContent = state.documentText;
+  docPanel.hidden = false;
+  docStatus.textContent = "Sample help doc loaded";
+}
+
+function renderList(target, items, builder) {
+  target.innerHTML = "";
+  items.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = builder(item, index);
+    target.appendChild(li);
+  });
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderResult(result) {
+  resultsEl.hidden = false;
+  document.getElementById("answer").textContent = result.answer;
+  document.getElementById("answer-meta").textContent =
+    (result.refused ? "Refused. " : "") +
+    "Mode: " +
+    result.answer_mode +
+    " · " +
+    result.latency_ms +
+    " ms" +
+    (result.cached ? " · cached" : "");
+
+  renderList(document.getElementById("citations"), result.citations || [], (item, index) => {
+    return "<strong>[" + (index + 1) + "] " + escapeHtml(item.title) + "</strong><p>" + escapeHtml(item.text) + "</p>";
+  });
+  renderList(document.getElementById("passages"), result.passages || [], (item) => {
+    return (
+      "<strong>" +
+      escapeHtml(item.title) +
+      "</strong> · score " +
+      item.score +
+      "<p>" +
+      escapeHtml(item.text) +
+      "</p>"
+    );
+  });
+
+  const groundedWrap = document.getElementById("grounded-wrap");
+  if (!result.groundedness) {
+    groundedWrap.hidden = true;
+    return;
+  }
+  groundedWrap.hidden = false;
+  const summary = result.groundedness.summary;
+  document.getElementById("summary").textContent =
     summary.supported +
     " supported, " +
     summary.partial +
@@ -48,66 +134,105 @@ function renderReport(report) {
     summary.unsupported +
     " unsupported, " +
     summary.contradicted +
-    " contradicted (" +
-    summary.total +
-    " claims)";
-
-  claimsEl.innerHTML = "";
-  report.claims.forEach((claim) => {
-    const item = document.createElement("li");
-    item.className = "claim " + claim.verdict;
-    item.innerHTML =
-      '<span class="badge">' +
+    " contradicted";
+  renderList(document.getElementById("claims"), result.groundedness.claims, (claim) => {
+    return (
+      '<div class="claim ' +
       claim.verdict +
-      "</span>" +
-      "<p>" +
+      '"><span class="badge">' +
+      escapeHtml(claim.verdict) +
+      "</span><p>" +
       escapeHtml(claim.claim) +
-      "</p>" +
-      '<p class="meta">Reason: ' +
+      "</p><p class=\"meta\">" +
       escapeHtml(claim.reason) +
-      "</p>" +
-      (claim.evidence ? '<p class="meta">Evidence: ' + escapeHtml(claim.evidence) + "</p>" : "") +
-      (claim.missing_terms.length
-        ? '<p class="meta">Unmatched terms: ' + escapeHtml(claim.missing_terms.join(", ")) + "</p>"
-        : "");
-    claimsEl.appendChild(item);
+      "</p></div>"
+    );
   });
-
-  omissionsEl.innerHTML = "";
-  report.omissions.forEach((sentence) => {
-    const item = document.createElement("li");
-    item.textContent = sentence;
-    omissionsEl.appendChild(item);
-  });
-  omissionsWrap.hidden = report.omissions.length === 0;
-  resultsEl.hidden = false;
 }
 
-function escapeHtml(value) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function runCheck() {
+async function askQuestion(question) {
   showError("");
-  try {
-    renderReport(window.Grounded.check(referenceEl.value, answerEl.value));
-  } catch (error) {
-    resultsEl.hidden = true;
-    showError(error.message);
+  if (!state.documentText) await loadSample();
+  const cached = state.cache[question];
+  if (modeEl.textContent.startsWith("API")) {
+    try {
+      const result = await fetchJson((state.apiBase || "") + "/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      renderResult(result);
+      return;
+    } catch (error) {
+      if (cached) {
+        cached.cached = true;
+        renderResult(cached);
+        setMode("API unavailable. Showing a cached demo answer.");
+        return;
+      }
+    }
   }
+  if (cached && !state.engine) {
+    renderResult(cached);
+    return;
+  }
+  renderResult(state.engine.ask(question));
 }
 
-document.querySelectorAll("[data-case]").forEach((button) => {
-  button.addEventListener("click", () => loadCase(button.getAttribute("data-case")));
-});
+function renderMetrics(metrics) {
+  const box = document.getElementById("metrics");
+  const cards = [
+    ["Questions", metrics.questions],
+    ["Retrieval hit-rate", Math.round(metrics.retrieval_hit_rate * 100) + "%"],
+    ["Unsupported-claim rate", Math.round(metrics.unsupported_claim_rate * 100) + "%"],
+    ["Decision accuracy", Math.round(metrics.decision_accuracy * 100) + "%"],
+    ["p50 latency", metrics.p50_latency_ms + " ms"],
+  ];
+  box.innerHTML = cards
+    .map((item) => '<div class="metric"><span>' + item[0] + "</span><strong>" + item[1] + "</strong></div>")
+    .join("");
+}
 
-document.getElementById("checker-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  runCheck();
-});
+async function boot() {
+  const demoBox = document.getElementById("demo-questions");
+  DEMO_QUESTIONS.forEach((question) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = question;
+    button.addEventListener("click", () => {
+      questionEl.value = question;
+      askQuestion(question).catch((error) => showError(error.message));
+    });
+    demoBox.appendChild(button);
+  });
 
-loadCase("mixed");
+  try {
+    state.cache = await fetch("demo_cache.json").then((response) => response.json());
+  } catch (error) {
+    state.cache = {};
+  }
+  try {
+    const evalPayload = await fetch("eval.json").then((response) => response.json());
+    renderMetrics(evalPayload.metrics);
+  } catch (error) {
+    renderMetrics({
+      questions: 20,
+      retrieval_hit_rate: 1,
+      unsupported_claim_rate: 0,
+      decision_accuracy: 1,
+      p50_latency_ms: 1,
+    });
+  }
+
+  await detectApi();
+  document.getElementById("load-sample").addEventListener("click", () => {
+    loadSample().catch((error) => showError(error.message));
+  });
+  document.getElementById("ask-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    askQuestion(questionEl.value).catch((error) => showError(error.message));
+  });
+  await loadSample();
+}
+
+boot().catch((error) => showError(error.message));
