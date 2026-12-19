@@ -1,0 +1,170 @@
+:root {
+  --ink: #1c1915;
+  --muted: #5e584e;
+  --paper: #f6f1e8;
+  --card: #fffdf8;
+  --line: #ddd4c4;
+  --supported: #1f6b45;
+  --supported-bg: #e5f4eb;
+  --partial: #8a5a12;
+  --partial-bg: #f8edd8;
+  --unsupported: #8a3418;
+  --unsupported-bg: #f8e4db;
+  --contradicted: #8b1e3f;
+  --contradicted-bg: #f8dee6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font: 600 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+  color: var(--muted);
+}
+
+h1,
+h2 {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+.lede,
+.hint,
+.summary {
+  color: var(--muted);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 28px 0 18px;
+}
+
+.examples span {
+  margin-right: 6px;
+  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+  color: var(--muted);
+}
+
+button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  padding: 10px 16px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 15px/1.45 ui-sans-serif, system-ui, sans-serif;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 28px;
+}
+
+.error {
+  margin: 0;
+  color: var(--contradicted);
+}
+
+#claims {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+}
+
+.claim {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.claim p {
+  margin: 8px 0 0;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font: 700 11px/1.2 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.supported .badge { background: var(--supported-bg); color: var(--supported); }
+.partial .badge { background: var(--partial-bg); color: var(--partial); }
+.unsupported .badge { background: var(--unsupported-bg); color: var(--unsupported); }
+.contradicted .badge { background: var(--contradicted-bg); color: var(--contradicted); }
+
+.meta {
+  color: var(--muted);
+  font: 14px/1.45 ui-sans-serif, system-ui, sans-serif;
+}
+
+#omissions {
+  padding-left: 18px;
+}
+
+@media (max-width: 760px) {
+  h1 { font-size: 34px; }
+  .pair { grid-template-columns: 1fr; }
+}

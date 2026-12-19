@@ -16,6 +16,8 @@ Python 3.9+ is enough. There are no third-party dependencies.
 
 That command runs the tests, then prints every example case.
 
+Live demo: [https://partima-jain.github.io/grounded-or-not/](https://partima-jain.github.io/grounded-or-not/)
+
 Check one pair yourself:
 
 ```bash
@@ -99,4 +101,5 @@ grounded_or_not/     checker and CLI
 examples/            policy and hand-written answers
 tests/               unittest cases
 run.sh               one-command test + demo
+docs/                browser demo for GitHub Pages
 ```

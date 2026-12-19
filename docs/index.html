@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grounded or not</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">Support answer checker</p>
+        <h1>Grounded or not</h1>
+        <p class="lede">
+          Paste a policy and an AI answer. Each sentence in the answer is checked
+          against the policy and marked supported, partial, unsupported, or contradicted.
+        </p>
+      </header>
+
+      <section class="examples" aria-label="Example cases">
+        <span>Try a case</span>
+        <button type="button" data-case="supported">Supported</button>
+        <button type="button" data-case="unsupported">Not supported</button>
+        <button type="button" data-case="mixed">In between</button>
+        <button type="button" data-case="contradicts">Contradicts</button>
+        <button type="button" data-case="offtopic">Off topic</button>
+      </section>
+
+      <form id="checker-form">
+        <div class="pair">
+          <label>
+            Reference document
+            <textarea id="reference" rows="12" required></textarea>
+          </label>
+          <label>
+            AI answer
+            <textarea id="answer" rows="12" required></textarea>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Check answer</button>
+          <p id="error" class="error" hidden></p>
+        </div>
+      </form>
+
+      <section id="results" hidden>
+        <h2>Verdicts</h2>
+        <p id="summary" class="summary"></p>
+        <ol id="claims"></ol>
+        <div id="omissions-wrap" hidden>
+          <h2>Possible omissions</h2>
+          <p class="hint">These policy sentences barely appear in the answer.</p>
+          <ul id="omissions"></ul>
+        </div>
+      </section>
+    </main>
+    <script src="checker.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
