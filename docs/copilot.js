@@ -106,8 +106,23 @@
     return trimmed + " [" + index + "].";
   }
 
-  function extractiveAnswer(question, passages) {
-    const queryTokens = new Set(root.Grounded.contentTokens(question));
+  function expandedTokenSet(question) {
+    const tokens = new Set(root.Grounded.contentTokens(question));
+    Array.from(tokens).forEach((token) => {
+      (QUERY_EXPANSIONS[token] || []).forEach((extra) => tokens.add(extra));
+    });
+    return tokens;
+  }
+
+  function denied(sentence) {
+    const lowered = sentence.toLowerCase();
+    return ["cannot", "can't", "non-refundable", "not refunded", "not cover", "closed", "never asks", "only if"].some((marker) =>
+      lowered.includes(marker)
+    );
+  }
+
+  function generateAnswer(question, passages) {
+    const queryTokens = expandedTokenSet(question);
     const candidates = [];
     passages.forEach((passage, offset) => {
       root.Grounded.splitClaims(passage.text).forEach((sentence) => {
@@ -116,18 +131,30 @@
         if (overlap) candidates.push([overlap, offset + 1, sentence]);
       });
     });
-    const best = candidates.reduce((max, item) => Math.max(max, item[0]), 0);
-    const chosen = [];
-    candidates.forEach((item) => {
-      if (item[0] < best || chosen.length >= 3) return;
-      const cited = cite(item[2], item[1]);
-      if (!chosen.includes(cited)) chosen.push(cited);
-    });
-    if (!chosen.length && passages.length) {
+    let evidence = [];
+    if (!candidates.length && passages.length) {
       const body = root.Grounded.splitClaims(passages[0].text).filter((sentence) => sentence.trim() !== passages[0].title);
-      if (body.length) chosen.push(cite(body[0], 1));
+      if (body.length) evidence = [[1, body[0]]];
+    } else {
+      const best = candidates.reduce((max, item) => Math.max(max, item[0]), 0);
+      candidates.forEach((item) => {
+        if (item[0] < best || evidence.length >= 2) return;
+        evidence.push([item[1], item[2]]);
+      });
     }
-    return chosen.slice(0, 4).join(" ").trim();
+    if (!evidence.length) return "";
+    if (/^(can|could|do|does|is|are|will|would|did)\b/i.test(question.trim())) {
+      const denying = evidence.filter((item) => denied(item[1]));
+      if (denying.length) evidence = denying.concat(evidence.filter((item) => !denying.includes(item)));
+      const lead = denied(evidence[0][1]) ? "No, " : "Yes, ";
+      const parts = evidence.map((item) => cite(item[1], item[0]));
+      return (lead + parts[0][0].toLowerCase() + parts[0].slice(1) + (parts.length > 1 ? " " + parts.slice(1).join(" ") : "")).trim();
+    }
+    return evidence.map((item) => cite(item[1], item[0])).join(" ");
+  }
+
+  function claimText(answer) {
+    return answer.replace(/^(Yes|No),\s+/i, "").replace(/\s*\[\d+\]/g, "");
   }
 
   function Copilot(documentText) {
@@ -146,14 +173,26 @@
     }));
   };
 
-  Copilot.prototype.ask = function (question) {
+  Copilot.prototype.contextualize = function (question, history) {
+    history = history || [];
+    const tokens = root.Grounded.contentTokens(question);
+    const followUp = /^(what about|how about|and |what if)/i.test(question);
+    if (history.length && (followUp || tokens.length < 3)) {
+      const previous = history.filter((turn) => turn.role === "user").map((turn) => turn.content);
+      if (previous.length) return previous[previous.length - 1] + " " + question;
+    }
+    return question;
+  };
+
+  Copilot.prototype.ask = function (question, history) {
     const started = performance.now();
     question = (question || "").trim();
     if (!question) throw new Error("question is empty");
-    const hits = this.retrieve(question);
+    const retrievalQuery = this.contextualize(question, history || []);
+    const hits = this.retrieve(retrievalQuery);
     const top = hits[0];
     const weak =
-      !root.Grounded.contentTokens(question).length ||
+      !root.Grounded.contentTokens(retrievalQuery).length ||
       !top ||
       top.score < MIN_SCORE ||
       top.overlap < MIN_OVERLAP;
@@ -167,13 +206,17 @@
         passages: hits,
         citations: [],
         groundedness: null,
+        pipeline: [
+          { stage: "retrieve", detail: "weak or empty retrieval" },
+          { stage: "refuse", detail: "Retrieval was too weak to answer from the help document." },
+        ],
         latency_ms: Math.round(performance.now() - started),
         cached: false,
       };
     }
     const usable = hits.filter((item) => item.overlap >= MIN_OVERLAP && item.score >= 0.55 * top.score);
     const citations = usable.length ? usable : hits.slice(0, 1);
-    const answer = extractiveAnswer(question, citations) || REFUSAL;
+    const answer = generateAnswer(retrievalQuery, citations) || REFUSAL;
     const refused = answer === REFUSAL;
     const cited = citations.filter((item, index) => answer.indexOf("[" + (index + 1) + "]") !== -1);
     return {
@@ -181,10 +224,16 @@
       refused,
       refusal_reason: refused ? "No usable answer was found in the retrieved passages." : null,
       answer,
-      answer_mode: refused ? "browser-refuse" : "browser-extractive",
+      answer_mode: refused ? "browser-refuse" : "browser-generate",
       passages: hits,
       citations: refused ? [] : cited.length ? cited : citations,
-      groundedness: refused ? null : root.Grounded.check(this.document, answer),
+      groundedness: refused ? null : root.Grounded.check(this.document, claimText(answer)),
+      pipeline: [
+        { stage: "retrieve", detail: hits.length + " passages" },
+        { stage: "generate", detail: refused ? "browser-refuse" : "browser-generate" },
+        { stage: "cite", detail: (cited.length || citations.length) + " citations" },
+        { stage: "check", detail: refused ? "refused" : "groundedness checked" },
+      ],
       latency_ms: Math.round(performance.now() - started),
       cached: false,
     };

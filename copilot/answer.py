@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Sequence
 
 from grounded_or_not.checker import content_tokens, split_claims
 
+from .generate import generate_answer
 from .retrieve import Passage
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
@@ -51,15 +52,28 @@ def extractive_answer(question: str, passages: Sequence[Passage]) -> str:
     return " ".join(chosen[:4]).strip()
 
 
-def gemini_answer(question: str, passages: Sequence[Passage], api_key: str) -> Optional[str]:
+def gemini_answer(
+    question: str,
+    passages: Sequence[Passage],
+    api_key: str,
+    history: Optional[Sequence[dict]] = None,
+) -> Optional[str]:
     context = []
     for index, passage in enumerate(passages, start=1):
         context.append("[{0}] {1}\n{2}".format(index, passage.title, passage.text))
+    history_lines = []
+    for turn in history or []:
+        history_lines.append("{0}: {1}".format(turn.get("role", "user"), turn.get("content", "")))
     prompt = (
         "You are a support copilot. Answer only from the passages below. "
+        "Write a short conversational reply, not a raw passage dump. "
         "Cite every sentence with [1], [2], or [3]. "
         "If the passages do not contain the answer, reply exactly: REFUSE\n\n"
-        "Question: {0}\n\nPassages:\n{1}".format(question, "\n\n".join(context))
+        "History:\n{0}\n\nQuestion: {1}\n\nPassages:\n{2}".format(
+            "\n".join(history_lines) or "(none)",
+            question,
+            "\n\n".join(context),
+        )
     )
     url = "https://generativelanguage.googleapis.com/v1beta/models/{0}:generateContent".format(GEMINI_MODEL)
     payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
@@ -83,14 +97,16 @@ def gemini_answer(question: str, passages: Sequence[Passage], api_key: str) -> O
     return text
 
 
-def build_answer(question: str, passages: Sequence[Passage]) -> Dict[str, str]:
+def build_answer(question: str, passages: Sequence[Passage], history: Optional[Sequence[dict]] = None) -> Dict[str, str]:
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if api_key:
-        generated = gemini_answer(question, passages, api_key)
+        generated = gemini_answer(question, passages, api_key, history=history)
         if generated:
             mode = "gemini" if generated != REFUSAL else "gemini-refuse"
             return {"text": generated, "mode": mode}
-    text = extractive_answer(question, passages)
+    text = generate_answer(question, passages)
     if not text:
-        return {"text": REFUSAL, "mode": "extractive-refuse"}
-    return {"text": text, "mode": "extractive"}
+        text = extractive_answer(question, passages)
+    if not text:
+        return {"text": REFUSAL, "mode": "generate-refuse"}
+    return {"text": text, "mode": "grounded-generate"}

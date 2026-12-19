@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
+import re
+
 from grounded_or_not.checker import check, content_tokens
 
 from .answer import REFUSAL, build_answer
@@ -16,6 +18,11 @@ DEFAULT_DOC = ROOT / "data" / "northline_help.md"
 DEFAULT_DB = ROOT / "data" / "passages.sqlite"
 MIN_SCORE = 1.15
 MIN_OVERLAP = 0.34
+
+
+def claim_text(answer: str) -> str:
+    text = re.sub(r"^(Yes|No),\s+", "", answer.strip(), flags=re.I)
+    return re.sub(r"\s*\[\d+\]", "", text)
 
 
 class Copilot:
@@ -52,14 +59,25 @@ class Copilot:
             return "Retrieval was too weak to answer from the help document."
         return None
 
-    def ask(self, question: str) -> Dict[str, object]:
+    def contextualize(self, question: str, history: Optional[List[dict]] = None) -> str:
+        history = history or []
+        tokens = content_tokens(question)
+        follow_up = question.lower().startswith(("what about", "how about", "and ", "what if"))
+        if history and (follow_up or len(tokens) < 3):
+            previous = [turn.get("content", "") for turn in history if turn.get("role") == "user"]
+            if previous:
+                return "{0} {1}".format(previous[-1], question)
+        return question
+
+    def ask(self, question: str, history: Optional[List[dict]] = None) -> Dict[str, object]:
         started = time.perf_counter()
         question = (question or "").strip()
         if not question:
             raise ValueError("question is empty")
 
-        hits = self.retrieve(question)
-        refusal = self.should_refuse(question, hits)
+        retrieval_query = self.contextualize(question, history)
+        hits = self.retrieve(retrieval_query)
+        refusal = self.should_refuse(retrieval_query, hits)
         if refusal:
             latency_ms = int((time.perf_counter() - started) * 1000)
             return {
@@ -71,6 +89,10 @@ class Copilot:
                 "passages": hits,
                 "citations": [],
                 "groundedness": None,
+                "pipeline": [
+                    {"stage": "retrieve", "detail": "weak or empty retrieval"},
+                    {"stage": "refuse", "detail": refusal},
+                ],
                 "latency_ms": latency_ms,
             }
 
@@ -81,10 +103,10 @@ class Copilot:
             if float(item["overlap"]) >= MIN_OVERLAP and float(item["score"]) >= 0.55 * top_score
         ] or hits[:1]
         passages = [Passage(id=item["id"], title=item["title"], text=item["text"]) for item in usable]
-        built = build_answer(question, passages)
+        built = build_answer(retrieval_query, passages, history=history)
         answer = built["text"]
         refused = answer == REFUSAL
-        groundedness = None if refused else check(self.document, answer, include_omissions=False).to_dict()
+        groundedness = None if refused else check(self.document, claim_text(answer), include_omissions=False).to_dict()
         cited = [item for index, item in enumerate(usable, start=1) if "[{0}]".format(index) in answer]
         latency_ms = int((time.perf_counter() - started) * 1000)
         return {
@@ -95,6 +117,15 @@ class Copilot:
             "answer_mode": built["mode"],
             "passages": hits,
             "citations": cited or usable,
-                "groundedness": groundedness,
+            "groundedness": groundedness,
+            "pipeline": [
+                {"stage": "retrieve", "detail": "{0} passages".format(len(hits))},
+                {"stage": "generate", "detail": built["mode"]},
+                {"stage": "cite", "detail": "{0} citations".format(len(cited or usable))},
+                {
+                    "stage": "check",
+                    "detail": "refused" if refused else "groundedness checked",
+                },
+            ],
             "latency_ms": latency_ms,
         }

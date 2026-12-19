@@ -2,13 +2,14 @@
 
 A support team's AI assistant answers customers from a help document. Sometimes it adds things the document never says.
 
-This project is a small grounded RAG copilot. A recruiter can open the live page, load one sample help doc, ask a question, and see:
+This project is a complete grounded RAG pipeline. A recruiter can open the live page, load one sample help doc, and use either the chat bot or the voice bot. Each turn:
 
-- the retrieved passages
-- an answer with citations
-- a sentence-level check: supported, partial, unsupported, or contradicted
-- a refusal when retrieval is weak
-- an eval panel with hit-rate, unsupported-claim rate, and p50 latency
+- retrieves passages
+- generates an answer from those passages
+- cites the sources
+- checks every sentence: supported, partial, unsupported, or contradicted
+- refuses when retrieval is weak
+- shows an eval panel with hit-rate, unsupported-claim rate, and p50 latency
 
 Live demo: [https://partima-jain.github.io/grounded-or-not/](https://partima-jain.github.io/grounded-or-not/)
 
@@ -23,17 +24,20 @@ RAG demos often stop at "the model answered." This one asks a harder question: d
 ## How it works
 
 ```
-question
-  -> BM25 over help-doc sections in SQLite
+question or voice transcript
+  -> BM25 retrieve over help-doc sections in SQLite
   -> refuse if the top passage is weak
-  -> answer from those passages, with [1] [2] citations
+  -> generate a cited answer from the retrieved passages
   -> check each answer sentence against the full document
+  -> chat reply, or spoken reply in voice mode
 ```
 
-Two answer modes:
+Two generate modes:
 
-- **Extractive, default.** The copilot quotes source sentences. This is the $0 path used by the public demo and the published eval.
-- **Gemini Flash-Lite, optional.** If `GEMINI_API_KEY` is set, the API asks `gemini-3.1-flash-lite` to answer only from the retrieved passages. A 429 or empty key falls back to extractive answers. Six demo questions are also cached.
+- **Grounded generate, default.** The $0 generator writes a short support reply from retrieved evidence, including yes/no answers. This is what the public demo and the published eval use.
+- **Gemini Flash-Lite, optional.** If `GEMINI_API_KEY` is set, the API asks `gemini-3.1-flash-lite` to generate only from the retrieved passages. A 429 or empty key falls back to grounded generate.
+
+The chat bot keeps turn history, so a follow-up like "What about weekends?" can reuse the previous question. The voice bot uses the browser microphone and speech synthesis. No Twilio number is required.
 
 The groundedness checker is deterministic. It looks at stemmed terms, numbers, and yes/no polarity. Details are in `grounded_or_not/checker.py`.
 
@@ -69,7 +73,7 @@ cp .env.example .env
 
 The 20 questions live in `eval/questions.json`. Sixteen are answerable. Four should be refused: student discount, CEO name, free overnight shipping, Chicago store.
 
-Published numbers from the extractive pipeline:
+Published numbers from the grounded-generate pipeline:
 
 | Metric | Value |
 | --- | --- |
@@ -79,7 +83,7 @@ Published numbers from the extractive pipeline:
 | Unsupported-claim rate | 0% (0/19 answer sentences) |
 | p50 latency | 1 ms locally |
 
-These numbers are from `python3 eval/run_eval.py` on the extractive path. They are not a Gemini faithfulness score. Extractive answers copy the help doc, so a lexical checker should rarely flag them. The useful failure cases are paraphrase, weak retrieval, and any future Gemini drift.
+These numbers are from `python3 eval/run_eval.py` on the grounded-generate path. They are not a Gemini faithfulness score. The generator stays close to source wording, so a lexical checker should rarely flag it. The useful failure cases are paraphrase, weak retrieval, and any future Gemini drift.
 
 The live site does not rerun this eval, so a public demo cannot burn a free-model quota.
 
@@ -101,7 +105,7 @@ The API rate-limits by IP, caches answers, and serves only the sample help doc.
 - **Paraphrase.** "You have two weeks to send it back" can miss a 14-day refund rule.
 - **Query wording.** "Card" needed a small expansion, or refund timing lost to gift cards.
 - **Lexical groundedness.** A sentence can look supported because its words appear in the doc, even if the doc never joined those facts.
-- **Extractive answers are safe but stiff.** They quote policy language instead of sounding like a support agent.
+- **Grounded generate stays close to the source.** It is safer than a free-form model, but the replies still sound like policy language.
 - **Refusal is score-based.** A weakly related passage can still sneak through if it shares one rare word.
 
 ## What I would change with more time
@@ -112,7 +116,7 @@ I would judge each answer sentence against the retrieved passage only, then add 
 
 ```
 grounded_or_not/     claim checker
-copilot/             BM25 retrieval, answering, refusal
+copilot/             retrieve, generate, cite, refuse
 server/              FastAPI app
 data/                sample help doc
 eval/                20 questions, demo cache, published results

@@ -22,9 +22,23 @@ class CopilotTests(unittest.TestCase):
         result = self.copilot.ask("How many days do I have to request a refund?")
         self.assertFalse(result["refused"])
         self.assertIn("[1]", result["answer"])
+        self.assertEqual(result["answer_mode"], "grounded-generate")
+        self.assertEqual([step["stage"] for step in result["pipeline"]], ["retrieve", "generate", "cite", "check"])
         self.assertEqual(result["citations"][0]["id"], "refund-window")
         self.assertEqual(result["groundedness"]["summary"]["unsupported"], 0)
         self.assertEqual(result["groundedness"]["summary"]["contradicted"], 0)
+
+    def test_yes_no_generation_and_follow_up(self):
+        digital = self.copilot.ask("Can I get a refund after I download a digital product?")
+        self.assertTrue(digital["answer"].lower().startswith("no,"))
+        history = [
+            {"role": "user", "content": "When is customer support open?"},
+            {"role": "assistant", "content": "Support hours."},
+        ]
+        follow = self.copilot.ask("What about weekends?", history=history)
+        self.assertFalse(follow["refused"])
+        self.assertEqual(follow["citations"][0]["id"], "support-hours")
+        self.assertIn("weekend", follow["answer"].lower())
 
     def test_out_of_scope_question_is_refused(self):
         result = self.copilot.ask("Do you offer a student discount?")

@@ -73,7 +73,7 @@ def main() -> int:
         "total_claims": total_claims,
         "answered": answered,
         "p50_latency_ms": int(statistics.median(latencies) if latencies else 0),
-        "answer_mode": "extractive",
+        "answer_mode": "grounded-generate",
     }
     output = {"metrics": metrics, "rows": rows}
     out_path = ROOT / "eval" / "results.json"

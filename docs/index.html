@@ -9,11 +9,11 @@
   <body>
     <main>
       <header>
-        <p class="kicker">Answer quality demo</p>
+        <p class="kicker">Complete RAG demo</p>
         <h1>Grounded Support Copilot</h1>
         <p class="lede">
-          Load the sample help doc, ask a customer question, and see the cited answer
-          plus a sentence-level groundedness check. Weak retrieval is refused.
+          Retrieve passages, generate a cited answer, then check every sentence.
+          Use the chat bot or the voice bot. Weak retrieval is refused.
         </p>
         <p id="mode" class="hint">Starting demo…</p>
       </header>
@@ -28,24 +28,45 @@
         <pre id="document"></pre>
       </section>
 
+      <section class="mode-switch" aria-label="Bot mode">
+        <button type="button" id="chat-mode" class="primary">Chat bot</button>
+        <button type="button" id="voice-mode">Voice bot</button>
+      </section>
+
       <section class="examples" aria-label="Demo questions">
         <span>Demo questions</span>
         <div id="demo-questions"></div>
       </section>
 
-      <form id="ask-form">
-        <label>
-          Customer question
-          <textarea id="question" rows="3" placeholder="How many days do I have to request a refund?" required></textarea>
-        </label>
+      <section id="chat-panel">
+        <div id="transcript" class="transcript" aria-live="polite"></div>
+        <form id="ask-form">
+          <label>
+            Customer message
+            <textarea id="question" rows="3" placeholder="How many days do I have to request a refund?" required></textarea>
+          </label>
+          <div class="actions">
+            <button type="submit" class="primary">Send</button>
+            <p id="error" class="error" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="voice-panel" hidden>
+        <p class="hint">Tap the mic, ask a question, and the bot will retrieve, generate, check, then speak the answer. If the mic is unavailable, type or tap a demo question.</p>
         <div class="actions">
-          <button type="submit" class="primary">Ask</button>
-          <p id="error" class="error" hidden></p>
+          <button type="button" id="mic-button" class="primary">Start listening</button>
+          <button type="button" id="speak-toggle">Speak answers: on</button>
         </div>
-      </form>
+        <p id="voice-status" class="hint">Voice idle</p>
+        <p id="voice-transcript" class="answer"></p>
+      </section>
 
       <section id="results" hidden>
-        <h2>Answer</h2>
+        <h2>RAG pipeline</h2>
+        <ol id="pipeline" class="pipeline"></ol>
+
+        <h2>Latest answer</h2>
         <p id="answer" class="answer"></p>
         <p id="answer-meta" class="hint"></p>
 
@@ -64,7 +85,7 @@
 
       <section id="eval-panel">
         <h2>Eval panel</h2>
-        <p class="hint">Measured locally on 20 questions. The live page does not call a paid model.</p>
+        <p class="hint">Measured locally on 20 questions after retrieve, generate, and check.</p>
         <div id="metrics" class="metrics"></div>
       </section>
     </main>

@@ -6,7 +6,7 @@ import os
 import time
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Deque, Dict
+from typing import Deque, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,6 +35,7 @@ hits: Dict[str, Deque[float]] = defaultdict(deque)
 
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
+    history: Optional[List[dict]] = None
 
 
 def client_ip(request: Request) -> str:
@@ -77,12 +78,12 @@ def sample() -> dict:
 def ask(payload: AskRequest, request: Request) -> dict:
     enforce_rate_limit(client_ip(request))
     key = payload.question.strip().lower()
-    if key in cache:
+    if key in cache and not payload.history:
         cached = dict(cache[key])
         cached["cached"] = True
         return cached
     try:
-        result = copilot.ask(payload.question)
+        result = copilot.ask(payload.question, history=payload.history)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     result["cached"] = False

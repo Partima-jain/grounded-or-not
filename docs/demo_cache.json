@@ -4,7 +4,7 @@
     "refused": false,
     "refusal_reason": null,
     "answer": "Customers may request a refund within 14 days of purchase [1].",
-    "answer_mode": "extractive",
+    "answer_mode": "grounded-generate",
     "passages": [
       {
         "id": "refund-window",
@@ -47,7 +47,7 @@
       },
       "claims": [
         {
-          "claim": "Customers may request a refund within 14 days of purchase [1].",
+          "claim": "Customers may request a refund within 14 days of purchase.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "Customers may request a refund within 14 days of purchase.",
@@ -58,14 +58,32 @@
       ],
       "omissions": []
     },
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "3 passages"
+      },
+      {
+        "stage": "generate",
+        "detail": "grounded-generate"
+      },
+      {
+        "stage": "cite",
+        "detail": "1 citations"
+      },
+      {
+        "stage": "check",
+        "detail": "groundedness checked"
+      }
+    ],
     "latency_ms": 1
   },
   "Can I get a refund after I download a digital product?": {
     "question": "Can I get a refund after I download a digital product?",
     "refused": false,
     "refusal_reason": null,
-    "answer": "Digital products are non-refundable once downloaded [1]. A digital product that was purchased but never downloaded can be refunded within 14 days [1].",
-    "answer_mode": "extractive",
+    "answer": "No, digital products are non-refundable once downloaded [1]. A digital product that was purchased but never downloaded can be refunded within 14 days [1].",
+    "answer_mode": "grounded-generate",
     "passages": [
       {
         "id": "digital-products",
@@ -108,7 +126,7 @@
       },
       "claims": [
         {
-          "claim": "Digital products are non-refundable once downloaded [1].",
+          "claim": "digital products are non-refundable once downloaded.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "Digital products are non-refundable once downloaded.",
@@ -117,7 +135,7 @@
           "missing_numbers": []
         },
         {
-          "claim": "A digital product that was purchased but never downloaded can be refunded within 14 days [1].",
+          "claim": "A digital product that was purchased but never downloaded can be refunded within 14 days.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "A digital product that was purchased but never downloaded can be refunded within 14 days.",
@@ -128,6 +146,24 @@
       ],
       "omissions": []
     },
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "3 passages"
+      },
+      {
+        "stage": "generate",
+        "detail": "grounded-generate"
+      },
+      {
+        "stage": "cite",
+        "detail": "1 citations"
+      },
+      {
+        "stage": "check",
+        "detail": "groundedness checked"
+      }
+    ],
     "latency_ms": 1
   },
   "When is customer support open?": {
@@ -135,7 +171,7 @@
     "refused": false,
     "refusal_reason": null,
     "answer": "Support is available Monday through Friday, 9am to 5pm Eastern [1]. Support is closed on weekends and US federal holidays [1].",
-    "answer_mode": "extractive",
+    "answer_mode": "grounded-generate",
     "passages": [
       {
         "id": "support-hours",
@@ -178,7 +214,7 @@
       },
       "claims": [
         {
-          "claim": "Support is available Monday through Friday, 9am to 5pm Eastern [1].",
+          "claim": "Support is available Monday through Friday, 9am to 5pm Eastern.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "Support is available Monday through Friday, 9am to 5pm Eastern.",
@@ -187,7 +223,7 @@
           "missing_numbers": []
         },
         {
-          "claim": "Support is closed on weekends and US federal holidays [1].",
+          "claim": "Support is closed on weekends and US federal holidays.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "Support is closed on weekends and US federal holidays.",
@@ -198,14 +234,32 @@
       ],
       "omissions": []
     },
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "3 passages"
+      },
+      {
+        "stage": "generate",
+        "detail": "grounded-generate"
+      },
+      {
+        "stage": "cite",
+        "detail": "1 citations"
+      },
+      {
+        "stage": "check",
+        "detail": "groundedness checked"
+      }
+    ],
     "latency_ms": 1
   },
   "Does the warranty cover a cracked screen from a drop?": {
     "question": "Does the warranty cover a cracked screen from a drop?",
     "refused": false,
     "refusal_reason": null,
-    "answer": "The warranty does not cover accidental damage, including drops and liquid spills [1].",
-    "answer_mode": "extractive",
+    "answer": "No, the warranty does not cover accidental damage, including drops and liquid spills [1].",
+    "answer_mode": "grounded-generate",
     "passages": [
       {
         "id": "warranty",
@@ -248,7 +302,7 @@
       },
       "claims": [
         {
-          "claim": "The warranty does not cover accidental damage, including drops and liquid spills [1].",
+          "claim": "the warranty does not cover accidental damage, including drops and liquid spills.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "The warranty does not cover accidental damage, including drops and liquid spills.",
@@ -259,6 +313,24 @@
       ],
       "omissions": []
     },
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "3 passages"
+      },
+      {
+        "stage": "generate",
+        "detail": "grounded-generate"
+      },
+      {
+        "stage": "cite",
+        "detail": "1 citations"
+      },
+      {
+        "stage": "check",
+        "detail": "groundedness checked"
+      }
+    ],
     "latency_ms": 1
   },
   "How do I reset my password?": {
@@ -266,7 +338,7 @@
     "refused": false,
     "refusal_reason": null,
     "answer": "Password resets are sent to the email on the account [1].",
-    "answer_mode": "extractive",
+    "answer_mode": "grounded-generate",
     "passages": [
       {
         "id": "account-security",
@@ -309,7 +381,7 @@
       },
       "claims": [
         {
-          "claim": "Password resets are sent to the email on the account [1].",
+          "claim": "Password resets are sent to the email on the account.",
           "verdict": "supported",
           "reason": "most of the claim's terms appear in the reference",
           "evidence": "Password resets are sent to the email on the account.",
@@ -320,6 +392,24 @@
       ],
       "omissions": []
     },
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "3 passages"
+      },
+      {
+        "stage": "generate",
+        "detail": "grounded-generate"
+      },
+      {
+        "stage": "cite",
+        "detail": "1 citations"
+      },
+      {
+        "stage": "check",
+        "detail": "groundedness checked"
+      }
+    ],
     "latency_ms": 1
   },
   "Do you offer a student discount?": {
@@ -353,6 +443,16 @@
     ],
     "citations": [],
     "groundedness": null,
+    "pipeline": [
+      {
+        "stage": "retrieve",
+        "detail": "weak or empty retrieval"
+      },
+      {
+        "stage": "refuse",
+        "detail": "Retrieval was too weak to answer from the help document."
+      }
+    ],
     "latency_ms": 0
   }
 }

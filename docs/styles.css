@@ -146,6 +146,52 @@ pre {
 
 .metric strong { font-size: 24px; }
 
+.mode-switch { display: flex; gap: 8px; margin: 18px 0; }
+
+.transcript {
+  min-height: 180px;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.bubble {
+  max-width: 80%;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font: 15px/1.45 ui-sans-serif, system-ui, sans-serif;
+}
+
+.bubble.user {
+  margin-left: auto;
+  background: #efe4d2;
+}
+
+.bubble.assistant {
+  background: #f3efe6;
+}
+
+.pipeline {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.pipeline li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
 @media (max-width: 760px) {
   h1 { font-size: 34px; }
+  .bubble { max-width: 100%; }
 }
